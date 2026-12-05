@@ -10,6 +10,11 @@ subroutine cgyro_check
   character(1000) :: outstr
   character(len=7) :: floatstr
 
+  if (momentum_print_flag /= 0 .and. momentum_print_flag /= 1) then
+     call cgyro_error('MOMENTUM_PRINT_FLAG must be 0 or 1.')
+     return
+  endif
+
   !-----------------------------------------------------------------------
   ! Grid parameter checks
   !
