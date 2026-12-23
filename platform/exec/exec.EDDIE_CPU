@@ -1,0 +1,11 @@
+#!/bin/bash
+simdir=$1
+nmpi=$2
+executable=$3
+nomp=$4
+
+cd "$simdir"
+export OMP_NUM_THREADS=$nomp
+export OMP_STACKSIZE=400M
+ulimit -S -s "$(ulimit -H -s)"
+mpirun -np "$nmpi" --map-by slot:PE="$nomp" --bind-to core $executable
