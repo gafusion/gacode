@@ -1,0 +1,18 @@
+#!/bin/bash
+simdir=$1
+nmpi=$2
+executable=$3
+nomp=$4
+
+cd "$simdir"
+# Reject stale GPU allocations rather than running without a CUDA device.
+if ! nvaccelinfo 2>&1 | grep -q '^Device Number:'; then
+    echo "ERROR: No CUDA GPU is visible in this allocation (CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}). Request a working GPU allocation and report this to Eddie support." >&2
+    exit 1
+fi
+export OMP_NUM_THREADS=$nomp
+export OMP_STACKSIZE=400M
+ulimit -S -s "$(ulimit -H -s)"
+read -r -a exec_args <<< "$executable"
+mpirun -np "$nmpi" --map-by slot:PE="$nomp" --bind-to core \
+    "$GACODE_ROOT/platform/exec/wrap.$GACODE_PLATFORM" "${exec_args[@]}"

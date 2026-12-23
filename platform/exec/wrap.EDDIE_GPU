@@ -1,0 +1,9 @@
+#!/bin/bash
+# Select an OpenACC device within the scheduler-provided GPU visibility list.
+
+IFS=, read -r -a gpus <<< "${CUDA_VISIBLE_DEVICES:?Run inside an allocated GPU job}"
+local_rank=${OMPI_COMM_WORLD_LOCAL_RANK:?Run through the MPI launcher}
+export ACC_DEVICE_NUM=$((local_rank % ${#gpus[@]}))
+export NVCOMPILER_ACC_DEVICE_NUM=$ACC_DEVICE_NUM
+
+exec "$@"

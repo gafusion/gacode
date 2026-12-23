@@ -1,0 +1,18 @@
+IDENTITY="Eddie GPU"
+CORES_PER_NODE=64
+NUMAS_PER_NODE=2
+
+FC = mpif90 -module $(GACODE_ROOT)/modules -Mpreprocess -DUSE_INLINE -Mdefaultunit -fpic
+F77 = $(FC)
+# Host staging works with Eddie's Ethernet MPI transport.
+FACC = -acc -gpu=cuda12.3,cc80,cc89,cc90 -cudalib=cufft -DDISABLE_GPUDIRECT_MPI
+FOMP = -mp -Mstack_arrays
+FMATH = -r8
+FOPT = -O3 -tp=px
+FDEBUG = -g -Kieee -Ktrap=fp,divz -Mbounds -traceback
+F2PY = f2py --fcompiler=pg
+
+LMATH = -lopenblas
+NETCDF = -lnetcdff -lnetcdf
+NETCDF_INC = /usr/include
+ARCH = ar cr
